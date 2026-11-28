@@ -4,7 +4,7 @@ output-file: intro
 description: "make, Snakemake, Nextflow and Parsl, sorted by whether they pull or push and whether each step has an environment of its own; what follows for a dry run, a graph that depends on results, deciding which steps are already done, moving the files, and provenance; which to reach for first; and the volume of the unit ball, the pipeline every page of this section runs."
 ---
 
-[The previous page](../40-machine.md) recorded what a job ran on. A pipeline is many steps, each reading what earlier steps wrote, and running it again means running each step again on the same inputs and in the same environment, or knowing which of its results are still good, which is what a workflow manager keeps track of. [The page on workflow managers](../../parallel/40-workflows.md) in Parallelism ran π through one, and is about running one on a cluster. This section is about using one to run a pipeline again: what it reruns, in which environment, and what it records.
+[The previous page](../40-machine.md) recorded what a job ran on. A pipeline is many steps, each reading what earlier steps wrote. Running it again means running each step on the same inputs, in the same environment, or knowing which of its results are still good, and that is what a workflow manager keeps track of. [The page on workflow managers](../../parallel/40-workflows.md) in Parallelism ran π through one, and is about running one on a cluster. This section is about using one to run a pipeline again: what it reruns, in which environment, and what it records.
 
 ## The pipeline you may already have
 
@@ -26,7 +26,7 @@ Two questions sort them, and between them account for most of their differences:
 |  | The steps share one environment | Each step names its own |
 |----------------------------------------|----------------------------------------|----------------------------------------|
 | **Pull**: you ask for a result, and it works back to the steps that make it | make | Snakemake, with `conda:`, `container:` or `envmodules:` in each rule |
-| **Push**: each step runs once its inputs are ready, and the program can decide what runs next | Parsl, one environment per executor, set by its `worker_init` | Nextflow, with `conda`, `container` or `module` in each process |
+| **Push**: each step runs once its inputs are ready, and the program can decide what runs next | Parsl, one environment per executor, set by its provider's `worker_init` | Nextflow, with `conda`, `container` or `module` in each process |
 
 A *pull* engine starts from the file you ask for, and works back through the rules to the files that file needs, and to the steps that make them, all before it runs anything. A *push* engine starts from the inputs, and runs each step as soon as everything it needs has arrived, as a pool runs a task as soon as a worker is free.
 

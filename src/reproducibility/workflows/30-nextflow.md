@@ -90,7 +90,7 @@ Each task's directory under `work/` keeps what it ran: `.command.sh` is the scri
 
 ## On Slurm
 
-To make each task a Slurm job of its own, set `process.executor = 'slurm'`, and its throttles, as on [the page on workflow managers](../../parallel/40-workflows.md#throttling-the-submissions), which also covers where to run Nextflow itself, and the file locking its cache in `.nextflow` needs. The table is the same either way, since each batch is seeded by its (d, k), wherever it runs.
+To make each task a Slurm job of its own, set `process.executor = 'slurm'`, and its throttles, as on [the page on workflow managers](../../parallel/40-workflows.md#throttling-the-submissions), which also covers where to run Nextflow itself, and the file locking its cache in `.nextflow` needs. On nodes of the same kind, the table is the same either way, since each batch is seeded by its (d, k). Across kinds of node, it is the same within a tolerance, as [the page on the machine](../40-machine.md#one-lockfile-many-machines) explains.
 
 ## Limitations
 

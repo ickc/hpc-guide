@@ -4,6 +4,8 @@ project:
   output-dir: docs
   render:
     - "**/*.md"
+    # Nothing under examples/ is a page, not even what a workflow run by hand leaves there.
+    - "!examples/"
   # Example scripts are published as they are, so pages can link to them as downloads.
   resources:
     - "examples/**"

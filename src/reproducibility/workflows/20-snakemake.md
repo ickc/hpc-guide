@@ -107,7 +107,7 @@ After a run, `snakemake --report report.html` writes one self-contained HTML fil
 
 ## On Slurm
 
-To run each job as a Slurm job of its own, rather than all of them inside one, use the Slurm executor and a profile, with the counts grouped into fewer jobs, as on [the page on workflow managers](../../parallel/40-workflows.md#one-slurm-job-per-task-or-one-allocation-for-everything), which also covers where to run Snakemake itself, throttling its submissions, and its lock on the working directory. The table is the same either way, since each batch is seeded by its (d, k), wherever it runs.
+To run each job as a Slurm job of its own, rather than all of them inside one, use the Slurm executor and a profile, with the counts grouped into fewer jobs, as on [the page on workflow managers](../../parallel/40-workflows.md#one-slurm-job-per-task-or-one-allocation-for-everything), which also covers where to run Snakemake itself, throttling its submissions, and its lock on the working directory. On nodes of the same kind, the table is the same either way, since each batch is seeded by its (d, k). Across kinds of node, it is the same within a tolerance, as [the page on the machine](../40-machine.md#one-lockfile-many-machines) explains.
 
 ## Limitations
 

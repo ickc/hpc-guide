@@ -51,7 +51,7 @@ A result is keyed on the name of its app and the values of its arguments, here d
 
 ## On Slurm
 
-To spread the workers over Slurm jobs, replace `LocalProvider` with `SlurmProvider`, which asks Slurm for *blocks*, each a job of `nodes_per_block` nodes for `walltime`, with the same `worker_init`, and starts the workers inside them. Where to run the program itself, and how not to overwhelm the scheduler, are on [the page on workflow managers](../../parallel/40-workflows.md#where-the-head-process-runs). The table is the same either way, since each batch is seeded by its (d, k), wherever it runs.
+To spread the workers over Slurm jobs, replace `LocalProvider` with `SlurmProvider`, which asks Slurm for *blocks*, each a job of `nodes_per_block` nodes for `walltime`, with the same `worker_init`, and starts the workers inside them. Where to run the program itself, and how not to overwhelm the scheduler, are on [the page on workflow managers](../../parallel/40-workflows.md#where-the-head-process-runs). On nodes of the same kind, the table is the same either way, since each batch is seeded by its (d, k). Across kinds of node, it is the same within a tolerance, as [the page on the machine](../40-machine.md#one-lockfile-many-machines) explains.
 
 ## Limitations
 
