@@ -19,20 +19,13 @@ sbatch --dependency=afterok:"$call" merge.sh
 
 This works, and for two or three steps, it is fine. But as the pipeline grows, it bites in a few ways. The dependencies are between jobs, while what you care about is files: `call.sh` needs the alignments, and Slurm only knows that some job finished. When a step fails, everything after it waits forever in the queue, and to recover, you have to work out which outputs are complete, and edit the chain to skip the steps that are done. When you change one input, you have to work out which steps it affects.
 
-Workflow managers are useful for reproducible workflow, especially when you have complicated pipelines with complicated data dependencies. Better use one than to roll your own.
+Workflow managers are useful for [reproducible workflows](../reproducibility/workflows/10-intro.md), especially when you have complicated pipelines with complicated data dependencies. Better use one than to roll your own.
 
 ## What a workflow manager does
 
 You describe each step by what it reads and what it writes, and the workflow manager works out the order of the steps, which of them can run at once, and which are already done, so that after a failure, or a change, it reruns only what is missing or out of date. It runs the steps on the node it is on, or through Slurm.
 
-Those I'd point you to:
-
-- **make**, e.g. GNU make, on every system already. It knows only files and the times they were changed, which is enough for a simple pipeline on one node.
-- **[Snakemake](https://snakemake.readthedocs.io/en/stable/)**, make's rules with inputs and outputs, written in Python, and with a conda environment or container for each rule if you want one.
-- **[Parsl](https://parsl.readthedocs.io/en/stable/)**, a Python library, where the steps are Python functions, or commands, decorated as *apps*, and the dependencies are the futures they return, as in `concurrent.futures`, for a workflow that is already a Python program, or that decides what to run next as it goes.
-- **[Nextflow](https://docs.seqera.io/nextflow/)**, with a language of its own, where each step is a *process* and data flows between them through *channels*. It is the basis of [nf-core](https://nf-co.re), a large collection of community-maintained pipelines, mostly in genomics: if your field's pipeline is one of them, you run it rather than write one.
-
-The examples use Snakemake and Nextflow, but the questions on this page apply to all of them.
+The ones I'd point you to are make, Snakemake, Nextflow and Parsl. [The section on workflows](../reproducibility/workflows/10-intro.md), in the part on reproducibility, compares them, and runs the same pipeline through each of the last three. The examples here use Snakemake and Nextflow, but the questions on this page apply to all of them.
 
 ## Monte Carlo π as a workflow
 
@@ -104,7 +97,7 @@ The workflow manager itself is a process, the *head*, that runs for the whole of
 Some clusters forbid `tmux`, `screen` or similar sessions left running on a login node after you disconnect, and may stop them without warning. A cluster that logs you in with short-lived SSH certificates, valid for 12 hours say, does so because a persistent session would bypass that limit. Login nodes may also be assigned at random, so you may not get back to the one where you started a session.
 :::
 
-**In a job of its own.** A small, long job, e.g. 2 cores for 12 hours, that runs only the head. This survives logging out, but it needs `sbatch` to work from a compute node, which depends on how your centre has deployed Slurm, so check that first, with `sbatch` or `squeue` in an interactive job. Its time limit has to be longer than the whole workflow, and it holds its cores while it waits. Here is such a driver job, for an nf-core pipeline:
+**In a job of its own.** A small, long job, e.g. 2 cores for 12 hours, that runs only the head. This survives logging out, but it needs `sbatch` to work from a compute node, which depends on how your centre has deployed Slurm, so check that first, with `sbatch` or `squeue` in an interactive job. Its time limit has to be longer than the whole workflow, and it holds its cores while it waits. Here is such a driver job, for a pipeline from [nf-core](https://nf-co.re), a large collection of community-maintained Nextflow pipelines:
 
 ``` bash
 #!/bin/bash

@@ -64,7 +64,7 @@ Before you publish, check your project against this list:
 - [ ] A container is pulled by its digest, and its definition file and `.sif` are kept ([freezing an environment](30-environment.md#a-container-is-not-frozen-either)).
 - [ ] The variants a result depends on, such as the BLAS and the MPI, are chosen in the recipe ([recording the machine](40-machine.md#choose-variants-in-the-recipe)).
 - [ ] Every job records what it ran on at the top of its output ([recording the machine](40-machine.md#record-it-in-every-job)).
-- [ ] Every step of a pipeline has an environment of its own, pinned in the same way.
+- [ ] Every step of a pipeline has an environment of its own, pinned in the same way ([workflows](workflows/10-intro.md#what-follows-from-them)).
 - [ ] The data has a manifest of SHA-256 hashes, and `sha256sum -c` passes on the copy you archive.
 - [ ] The code is at a tag, and the paper gives the commit's hash.
 - [ ] The code, the lockfiles, the definition files, the manifests, the jobs' outputs and the image are archived, with a version DOI, and the source is in Software Heritage.
