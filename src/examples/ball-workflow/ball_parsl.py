@@ -63,7 +63,7 @@ def main():
                 provider=LocalProvider(worker_init=f"export PYTHONPATH={HERE}"),
             )
         ],
-        # Keep every result of an app with cache=True in runinfo/, and reuse it next time.
+        # Keep each result of an app with cache=True in runinfo/, for next time.
         memoizer=BasicMemoizer(checkpoint_mode="task_exit"),
         # Record every task in runinfo/monitoring.db.
         monitoring=MonitoringHub(),
@@ -73,7 +73,8 @@ def main():
         # The table, here in the main program, once every row is ready.
         with open("volumes.tsv", "w") as f:
             print(ball.table([row.result() for row in rows]), file=f)
-        plot(os.path.abspath("volumes.tsv"), os.path.abspath("volumes.svg")).result()
+        table = os.path.abspath("volumes.tsv")
+        plot(table, os.path.abspath("volumes.svg")).result()
 
 
 if __name__ == "__main__":

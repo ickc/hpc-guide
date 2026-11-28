@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""The volume of the unit ball in d dimensions, by Monte Carlo, the example every
-page on workflow managers runs.
+"""The volume of the unit ball in d dimensions, by Monte Carlo, the example
+every page on workflow managers runs.
 
 Draw points uniformly in the unit cube [0, 1]^d, and count the hits, the points
 inside the ball of radius 1. The fraction of hits is V_d / 2^d.
 
-    python ball.py count D K          print "hits samples" for batch K of dimension D
-    python ball.py plan FILE          read a pilot batch's line, print how many batches it needs
-    python ball.py reduce D FILE...   add up D's batches, and print its row of the table
-    python ball.py table FILE...      print the table, from the rows in the files
-    python ball.py plot TABLE SVG     plot the table
+    python ball.py count D K         print "hits samples" for batch K of D
+    python ball.py plan FILE         print how many batches a pilot asks for
+    python ball.py reduce D FILE...  add up D's batches, print its row
+    python ball.py table FILE...     print the table, from the rows
+    python ball.py plot TABLE SVG    plot the table
 
 NumPy is imported only by count, and matplotlib only by plot, so the other steps
 need nothing but the standard library.
@@ -26,7 +26,7 @@ HEADER = "d\tbatches\tsamples\thits\tvolume\texact\terror"
 
 
 def count_hits(d, k):
-    """Count how many of BATCH random points in [0, 1]^d land inside the unit ball."""
+    """Count how many of BATCH random points in [0, 1]^d are in the ball."""
     import numpy as np
 
     rng = np.random.default_rng([d, k, ROOT_SEED])
@@ -38,7 +38,7 @@ def count_hits(d, k):
 
 
 def batches_needed(hits, samples=BATCH, target=TARGET):
-    """How many batches give a relative standard error of `target`, from a pilot's hits."""
+    """How many batches give a relative error of `target`, from a pilot."""
     p = max(hits, 1) / samples
     return math.ceil((1 - p) / (p * target**2 * BATCH))
 
@@ -48,10 +48,11 @@ def exact(d):
 
 
 def row(d, batches, samples, hits):
-    """One row of the table: the estimate of V_d, the exact value, and the error."""
+    """A row of the table: the estimate of V_d, the exact value, the error."""
     volume = 2**d * hits / samples
     error = volume / exact(d) - 1
-    return f"{d}\t{batches}\t{samples}\t{hits}\t{volume:.6f}\t{exact(d):.6f}\t{error:+.3%}"
+    fields = [d, batches, samples, hits, f"{volume:.6f}", f"{exact(d):.6f}"]
+    return "\t".join(map(str, fields + [f"{error:+.3%}"]))
 
 
 def table(rows):
@@ -98,7 +99,8 @@ def main():
     elif command == "reduce":
         d, *files = args
         lines = list(first_fields(files))
-        print(row(int(d), len(lines), sum(s for _, s in lines), sum(h for h, _ in lines)))
+        samples = sum(s for _, s in lines)
+        print(row(int(d), len(lines), samples, sum(h for h, _ in lines)))
     elif command == "table":
         rows = []
         for name in args:
@@ -108,7 +110,7 @@ def main():
     elif command == "plot":
         plot(*args)
     else:
-        sys.exit(f"unknown command {command!r}: use count, plan, reduce, table or plot")
+        sys.exit(f"unknown command {command!r}: see the top of ball.py")
 
 
 if __name__ == "__main__":

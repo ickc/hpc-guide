@@ -1,6 +1,6 @@
-// The volume of the unit ball in d dimensions: for each d, a pilot batch, a plan
-// that reads it, as many batches as the plan says, and a reduce; then the table,
-// and its plot.
+// The volume of the unit ball in d dimensions: for each d, a pilot batch, a
+// plan that reads it, as many batches as the plan says, and a reduce; then the
+// table, and its plot.
 params {
     // The largest dimension.
     dmax: Integer = 12
