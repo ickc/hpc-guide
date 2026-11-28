@@ -113,6 +113,6 @@ To run each job as a Slurm job of its own, rather than all of them inside one, u
 
 A checkpoint makes the dry run partial: everything after it is undetermined until it has run, and a workflow with many checkpoints shows little in advance. The code trigger covers only the rule's own command, so a change to a script or a library it calls goes unnoticed unless the script is an input. And the environments belong to the directory they were created in, so a copy of the workflow reruns everything, unless they live elsewhere.
 
-[The next page](30-nextflow.md) writes the same pipeline in Nextflow, which pushes rather than pulls, and needs no checkpoint for the plan.
+[The next page](30-nextflow.md) writes the same pipeline in Nextflow.
 
 [^1]: `$SCRATCH` is what many clusters call their scratch space, large and fast but purged of files not used for a while, and `$PROJECTDIR` is what some call the space shared by a project, with its own quota. Neither name is universal, so look for those kinds of storage in your centre's documentation; [the part on storage](../../storage/10-where.md) is about the kinds there are.
