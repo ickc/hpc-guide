@@ -1,0 +1,8 @@
+name: ball-nextflow
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  # for the steps that need only the standard library
+  - python=3.13
+  - nextflow

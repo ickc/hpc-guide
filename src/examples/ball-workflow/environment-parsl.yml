@@ -1,0 +1,8 @@
+name: ball-parsl
+channels:
+  - conda-forge
+dependencies:
+  - python=3.13
+  - parsl-with-monitoring
+  - numpy
+  - matplotlib-base

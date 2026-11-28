@@ -90,7 +90,7 @@ The record tells you what changed, but once the centre has upgraded the driver o
 
 If your code depends on something else about the node, such as a variable that another library reads, add a line for it to the script.
 
-The next section is about workflows: pipelines of many steps, each with its inputs and an environment of its own.
+[The next section](workflows/10-intro.md) is about workflows: pipelines of many steps, each with its inputs and an environment of its own.
 
 [^1]: Run on an x86 workstation after `module purge`, outside Slurm, which is why there is no line for the job.
 

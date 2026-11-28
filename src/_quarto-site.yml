@@ -4,6 +4,8 @@ project:
   output-dir: docs
   render:
     - "**/*.md"
+    # Nothing under examples/ is a page, not even what a workflow run by hand leaves there.
+    - "!examples/"
   # Example scripts are published as they are, so pages can link to them as downloads.
   resources:
     - "examples/**"
@@ -91,6 +93,10 @@ website:
           - reproducibility/20-determinism.md
           - reproducibility/30-environment.md
           - reproducibility/40-machine.md
+          - section: "Workflows"
+            href: reproducibility/workflows/index.md
+            contents:
+              - auto: "reproducibility/workflows/*.md"
           - reproducibility/60-archiving.md
   page-footer:
     left: "© {{< copyright-year 2026 >}} Kolen Cheung. Text under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), code under [BSD-3-Clause](https://github.com/ickc/hpc-guide/blob/main/LICENSE)."

@@ -1,0 +1,9 @@
+name: ball-snakemake
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.13
+  - snakemake
+  # for running each job through Slurm
+  - snakemake-executor-plugin-slurm
