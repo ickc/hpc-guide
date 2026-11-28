@@ -11,3 +11,12 @@
 /src/examples/*/joblog.tsv
 /src/examples/*/pi.txt
 /src/examples/*/.snakemake/
+# outputs and state of the workflow managers' example (results/ is above)
+/src/examples/ball-workflow/counts/
+/src/examples/ball-workflow/plans/
+/src/examples/ball-workflow/volumes/
+/src/examples/ball-workflow/volumes.*
+/src/examples/ball-workflow/work/
+/src/examples/ball-workflow/.nextflow*
+/src/examples/ball-workflow/runinfo/
+/src/examples/*/__pycache__/

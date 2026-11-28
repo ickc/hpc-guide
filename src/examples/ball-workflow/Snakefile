@@ -1,0 +1,69 @@
+# The volume of the unit ball in d dimensions: for each d, a pilot batch, a plan
+# that reads it, as many batches as the plan says, and a reduce; then the table,
+# and its plot.
+DIMS = range(2, config.get("dmax", 12) + 1)
+
+wildcard_constraints:
+    d=r"\d+",
+    k=r"\d+",
+
+
+rule all:
+    input:
+        "volumes.tsv",
+        "volumes.svg",
+
+
+# Batch k of dimension d; batch 0 is the pilot.
+rule count:
+    output:
+        "counts/{d}/{k}.txt",
+    conda:
+        "envs/count.yml"
+    shell:
+        "python ball.py count {wildcards.d} {wildcards.k} > {output}"
+
+
+# How many batches d needs is known only once its pilot has run.
+checkpoint plan:
+    input:
+        "counts/{d}/0.txt",
+    output:
+        "plans/{d}.txt",
+    shell:
+        "python ball.py plan {input} > {output}"
+
+
+def batches(wildcards):
+    with checkpoints.plan.get(d=wildcards.d).output[0].open() as f:
+        n = int(f.read())
+    return expand("counts/{d}/{k}.txt", d=wildcards.d, k=range(1, n + 1))
+
+
+rule reduce:
+    input:
+        batches,
+    output:
+        "volumes/{d}.txt",
+    shell:
+        "python ball.py reduce {wildcards.d} {input} > {output}"
+
+
+rule table:
+    input:
+        expand("volumes/{d}.txt", d=DIMS),
+    output:
+        "volumes.tsv",
+    shell:
+        "python ball.py table {input} > {output}"
+
+
+rule plot:
+    input:
+        "volumes.tsv",
+    output:
+        "volumes.svg",
+    conda:
+        "envs/plot.yml"
+    shell:
+        "python ball.py plot {input} {output}"
