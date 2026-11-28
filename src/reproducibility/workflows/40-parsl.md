@@ -15,11 +15,11 @@ description: "The volume of the unit ball as a Python program with Parsl: apps a
 
 `batches` is a [*join app*](https://parsl.readthedocs.io/en/stable/userguide/apps/joins.html), and is the plan. It runs in the main program rather than on a worker, once its arguments are ready, here the pilot's hits, and returns a future rather than a value, the future of the reduce it submits. Its own future then stands for that reduce's result. So each d plans and submits its batches as soon as its own pilot is done, whatever the other dimensions are doing. Calling `.result()` on each pilot in the main program would work too, but the main program would wait on each in turn, in the order of the loop.
 
-`main` loads the configuration, submits a pilot and a plan for every d, and writes the table itself, in plain Python, once every row is ready, then submits the plot. The `if __name__ == "__main__"` is needed: the monitoring starts processes that import the script again, and without it each of them would start the whole workflow again.
+`main` loads the configuration, submits a pilot and a plan for every d, and writes the table itself, in plain Python, once every row is ready, then submits the plot, and waits for it. The `if __name__ == "__main__"` is needed: the monitoring starts processes that import the script again, and without it each of them would start the whole workflow again.
 
 ## The configuration
 
-The configuration is part of the program. A `HighThroughputExecutor` runs a pool of workers, started by its *provider*: `LocalProvider` starts them on the node the program runs on, one for each CPU of the job, from `max_workers_per_node`. `worker_init` is a line of shell run before the workers start, here to put the example's directory on the `PYTHONPATH`, so that they find `ball.py`. The memoizer and the monitoring are below.
+The configuration, `Config` in `main`, has one `HighThroughputExecutor`, which runs a pool of workers, started by its *provider*: `LocalProvider` starts them on the node the program runs on, one for each CPU of the job, from `max_workers_per_node`. `worker_init` is a line of shell run before the workers start, here to put the example's directory on the `PYTHONPATH`, so that they find `ball.py`. The memoizer and the monitoring are below.
 
 ## Running it
 
@@ -41,9 +41,9 @@ Each such environment has to have Parsl itself, at the same version as the main 
 
 ## Caching and checkpoints
 
-`cache=True` on `count` and `reduce` makes Parsl keep their results, and return the kept result, without running the app, when the same app is called again with the same arguments. On its own, that lasts for one run. The memoizer, `BasicMemoizer(checkpoint_mode="task_exit")`, also writes each result into `runinfo/` as its app finishes, and loads every result kept there when the program starts. So running the job again runs no batch, and takes seconds, with the 90 counts and 11 reduces of the first run from the [checkpoint](https://parsl.readthedocs.io/en/stable/userguide/workflows/checkpoints.html). `python ball_parsl.py 13` runs only the pilot, the 134 batches and the reduce of d = 13, and the plot, and takes the other 101 results from the checkpoint.
+`cache=True` on `count` and `reduce` makes Parsl keep their results, and return the kept result, without running the app, when the same app is called again with the same arguments, which on its own lasts for one run. The memoizer, `BasicMemoizer(checkpoint_mode="task_exit")`, also writes each result into `runinfo/` as its app finishes, and loads every result kept there when the program starts. So running the job again runs no batch, and takes seconds, with the 90 counts and 11 reduces of the first run from the [checkpoint](https://parsl.readthedocs.io/en/stable/userguide/workflows/checkpoints.html). `python ball_parsl.py 13` runs only the pilot, the 134 batches and the reduce of d = 13, and the plot, and takes the other 101 results from the checkpoint.
 
-A result is keyed on the name of its app and the values of its arguments, here d and k. Not on the app's code: a change to `ball.py`, or to the body of `count` itself, reruns nothing, so when the code changes, delete `runinfo/`. And not on where it ran: a copy of the directory, `runinfo/` with it, reuses every result. The plan, a join app, is not cached, and runs again every time, from the pilot's kept result.
+A result is keyed on the name of its app and the values of its arguments, here d and k, and not on the app's code, so a change to `ball.py`, or to the body of `count` itself, reruns nothing: when the code changes, delete `runinfo/`. The key does not depend on where the result was made either, so a copy of the directory, `runinfo/` with it, reuses every result. The plan, a join app, is not cached, and runs again every time, from the pilot's kept result.
 
 ## The monitoring database
 

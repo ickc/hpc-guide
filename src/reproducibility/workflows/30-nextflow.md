@@ -11,7 +11,7 @@ description: "The volume of the unit ball as a Nextflow pipeline: processes and 
 ``` {.groovy include="../../examples/ball-workflow/main.nf"}
 ```
 
-The `params` block declares the pipeline's one parameter, the largest d, an `Integer`, 12 unless the command line says otherwise, e.g. with `--dmax 13`. Each process is a step. Its `input:` says what it takes from each item of its channel, its `output:` what it emits on its own channel, and its `script:` is the command, which runs in a directory of its own under `work/`. A `val` is a value, a `path` is a file, which Nextflow links into the task's directory under the name given, and `stdout` is what the script prints. A `tuple` keeps several together, so that the file of each batch travels with its d. `ball.py` is on the `PATH` of every task because it is in the pipeline's `bin` directory, which Nextflow adds to it, and `bin/ball.py` is a link to the `ball.py` of [the intro](10-intro.md#the-example-the-volume-of-the-unit-ball). A `conda` line names the environment of its process, relative to the pipeline's directory, `moduleDir`.
+The `params` block declares the pipeline's one parameter, the largest d, an `Integer`, 12 unless the command line says otherwise, e.g. with `--dmax 13`. Each process is a step: its `input:` says what it takes from each item of its channel, its `output:` what it emits on its own channel, and its `script:` is the command, which runs in a directory of its own under `work/`. A `val` is a value, a `path` is a file, which Nextflow links into the task's directory under the name given, and `stdout` is what the script prints. A `tuple` keeps several together, so that the file of each batch travels with its d. `ball.py` is on the `PATH` of every task because it is in the pipeline's `bin` directory, which Nextflow adds to it, and `bin/ball.py` is a link to the `ball.py` of [the intro](10-intro.md#the-example-the-volume-of-the-unit-ball). A `conda` line names the environment of its process, relative to the pipeline's directory, `moduleDir`.
 
 The `workflow` block connects them. `channel.of(2..params.dmax)` emits each d, and calling a process on a channel runs a task for each of its items, and returns the channel of their outputs, so `PLAN(PILOT(dims))` runs a pilot and then a plan for each d, and emits a d with its number of batches, as soon as each plan is done.
 
@@ -78,11 +78,9 @@ and with `-resume --dmax 13`, it runs d = 13's pilot, plan, 134 batches and redu
 [SUCCESS] completed=139 failed=0 cached=112
 ```
 
-Each task is identified by a [hash](https://docs.seqera.io/nextflow/cache-and-resume) of the run's session, the name of its process, its script, its inputs, its environment, and the scripts from `bin` it uses, and `-resume` reuses each task whose hash is in the cache of the last run. An input file goes into the hash by its full path, size and modification time. That has three consequences.
+Each task is identified by a [hash](https://docs.seqera.io/nextflow/cache-and-resume) of the run's session, the name of its process, its script, its inputs, its environment, and the scripts from `bin` it uses, and `-resume` reuses each task whose hash is in the cache of the last run. An input file goes into the hash by its full path, size and modification time, and so does each script from `bin`.
 
-A change to `ball.py` reruns every task, since every task runs it from `bin`.
-
-A copy of the pipeline's directory reruns every task too, since every path in it is a different one, the path of `bin/ball.py` among them. So resume a run where it ran, and copy its results afterwards.
+So a change to `ball.py` reruns every task, since every task runs it from `bin`. A copy of the pipeline's directory reruns every task too, since every path in it is a different one, the path of `bin/ball.py` among them, so resume a run where it ran, and copy its results afterwards.
 
 On a shared filesystem that reports inconsistent modification times, the hash of a file can change when the file has not, and tasks rerun for no reason. `cache 'lenient'` in a process, or `process.cache = 'lenient'` in the configuration, leaves the time out of the hash, and `cache 'deep'` hashes the contents of each file instead, which reads every byte.
 

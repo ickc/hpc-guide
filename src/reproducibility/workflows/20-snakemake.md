@@ -11,9 +11,9 @@ description: "The volume of the unit ball as a Snakefile: a checkpoint for the p
 ``` {.python include="../../examples/ball-workflow/Snakefile"}
 ```
 
-As for [π](../../parallel/40-workflows.md#monte-carlo-π-as-a-workflow), each rule says how to make the files whose names match its output, and Snakemake works back from the files of `rule all`, the first rule, to the rules that make them. `rule count` makes `counts/{d}/{k}.txt`, for any `d` and `k`, which are *wildcards*, and `wildcard_constraints` makes both match digits only, so that a name like `counts/12/0.txt` can be read only one way. Batch 0 is the pilot. `DIMS` reads the largest d from the configuration, and is 12 unless the command line says otherwise.
+As for [π](../../parallel/40-workflows.md#monte-carlo-π-as-a-workflow), each rule says how to make the files whose names match its output, and Snakemake works back from the files of `rule all`, the first rule, to the rules that make them. `rule count` makes `counts/{d}/{k}.txt`, batch k of dimension d, where batch 0 is the pilot. `d` and `k` are *wildcards*, and `wildcard_constraints` makes both match digits only, so that a name like `counts/12/0.txt` can be read only one way. `DIMS` reads the largest d from the configuration, and is 12 unless the command line says otherwise.
 
-`plan` is a *checkpoint* rather than a rule, and `reduce` takes its inputs from a function, `batches`, rather than from a list. While a d's plan has not run, `checkpoints.plan.get(d=...)` in `batches` raises an exception, which Snakemake takes to mean that the reduce depends on that plan. Once the plan has run, Snakemake calls `batches` again, which now reads the number of batches from the plan's output and returns their files, and adds the jobs that make them to the graph.
+`plan` is a *checkpoint* rather than a rule, and `reduce` takes its inputs from a function, `batches`, rather than from a list. While a d's plan has not run, `checkpoints.plan.get(d=...)` in `batches` raises an exception, which Snakemake takes to mean that the reduce depends on that plan. Once the plan has run, Snakemake calls `batches` again, which now reads the number of batches from the plan's output and returns their files, and Snakemake adds the jobs that make them to the graph.
 
 ## Running it
 
@@ -27,7 +27,7 @@ The job runs the whole workflow inside one allocation, as [on the page on workfl
 ``` {.bash include="../../examples/ball-workflow/job-snakemake.sh"}
 ```
 
-`--sdm conda`, short for `--software-deployment-method conda`, makes Snakemake run each rule in the environment its `conda:` names; without it, Snakemake ignores those lines, and runs every rule in its own environment. It creates the two environments before the first job, and its plan at the start is
+`--sdm conda`, short for `--software-deployment-method conda`, makes Snakemake run each rule in the environment its `conda:` names; without it, Snakemake ignores those lines, and runs every rule in the environment it runs in itself. It creates the two environments before the first job, and its plan at the start is
 
 ``` text
 Job stats:
@@ -81,7 +81,7 @@ Nothing to be done (all requested files are present and up to date).
 
 Add a dimension, with `--config dmax=13` on the command line, and it plans 6 jobs: the pilot, plan and reduce of d = 13, the table, the plot and `all`. Once that plan has run, it adds the 134 batches d = 13 needs, and ends with 140 jobs done, none of them for d = 2 to 12.
 
-What decides that is a record for each output, kept in `.snakemake/metadata`, of what made it. Snakemake reruns a job when one of its [*rerun triggers*](https://snakemake.readthedocs.io/en/stable/executing/cli.html) has fired since its output was made: an input newer than the output, a different set of inputs, different parameters, different code, or a different software environment. `--rerun-triggers mtime` keeps only the first, which is how make decides. Two of them need care.
+What decides that is a record for each output, kept in `.snakemake/metadata`, of what made it. Snakemake reruns a job when one of its [*rerun triggers*](https://snakemake.readthedocs.io/en/stable/executing/cli.html) has fired since its output was made: an input newer than the output, a different set of inputs, different parameters, different code, or a different software environment. `--rerun-triggers mtime` keeps only the first, which is how make decides. Of the five, the code and the environment need care.
 
 The code is the rule's own, the command of its `shell:`, not the scripts that command runs. Change `TARGET` in `ball.py`, and Snakemake still finds nothing to be done. If a change to a script should rerun the rules that use it, list it among their inputs, and a newer script then makes their outputs out of date.
 
@@ -103,7 +103,7 @@ A rule can also run in a container, with `container:` and `--sdm apptainer`, and
 
 ## Its report
 
-After a run, `snakemake --report report.html` writes one self-contained HTML file with the graph of the rules, when each job ran and for how long, and for each rule, its code and its environment file. That file is the recipe, not what was installed from it: what says which packages ran is the pin, or the `conda list` of the environment.
+After a run, `snakemake --report report.html` writes one self-contained HTML file with the graph of the rules, when each job ran and for how long, and for each rule, its code and its environment file. That file is the recipe, so what says which packages ran is the pin, or the `conda list` of the environment.
 
 ## On Slurm
 
