@@ -7,7 +7,7 @@ params {
 }
 
 process PILOT {
-    conda 'envs/count.yml'
+    conda "${moduleDir}/envs/count.yml"
 
     input:
     val d
@@ -35,7 +35,7 @@ process PLAN {
 }
 
 process COUNT {
-    conda 'envs/count.yml'
+    conda "${moduleDir}/envs/count.yml"
 
     input:
     tuple val(d), val(k)
@@ -76,7 +76,7 @@ process TABLE {
 }
 
 process PLOT {
-    conda 'envs/plot.yml'
+    conda "${moduleDir}/envs/plot.yml"
 
     input:
     path table
