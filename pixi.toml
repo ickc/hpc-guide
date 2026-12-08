@@ -41,10 +41,10 @@ linkcheck-except-429 = { cmd = "lychee --no-ignore --accept '100..=299, 429' --e
 pandoc = "==3.10"
 
 [feature.para.pypi-dependencies]
-pandoc-para = { version = "==0.3.0", extras = ["search"] }
+pandoc-para = { version = "==0.4.0", extras = ["search"] }
 
 [feature.para.tasks]
-para-build = { cmd = "parasite", cwd = "src", description = "Render the site in src/ with para.site to src/output/" }
+para-build = { cmd = "parasite -o output", cwd = "src", description = "Render the site in src/ with para.site to src/output/" }
 
 [environments]
 para = ["para"]
