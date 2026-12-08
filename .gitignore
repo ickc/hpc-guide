@@ -20,3 +20,5 @@
 /src/examples/ball-workflow/.nextflow*
 /src/examples/ball-workflow/runinfo/
 /src/examples/*/__pycache__/
+/src/output/
+/src/.para/
