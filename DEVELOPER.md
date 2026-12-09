@@ -1,13 +1,16 @@
 # Developing this site
 
-The site is a [Quarto](https://quarto.org) website built from `src/`, with
-[pixi](https://pixi.sh) providing the toolchain. Everything below runs through
+The site is built from `src/` by [para.site](https://github.com/ickc/parasite)
+(`src/parasite.toml`), with [pixi](https://pixi.sh) providing the toolchain. It was a
+[Quarto](https://quarto.org) website until December 2026; para.site's quarto theme
+builds the same pages, so what is said below of Quarto's behaviour holds of the site's. Everything below runs through
 pixi tasks, so `pixi install` is the only setup step.
 
 | Task | What it does |
 | --- | --- |
-| `pixi run build` | render the site into `src/docs` |
-| `pixi run preview` | re-render on save into `src/docs`, serving nothing; `QUARTO_ARGS= pixi run preview` for quarto's own server |
+| `pixi run build` | build the site into `src/output` (only what changed) |
+| `pixi run preview` | rebuild on save into `src/output`, serving nothing |
+| `pixi run serve` | the same, served at <http://localhost:5500/> with live reload |
 | `pixi run format` | normalise markdown and derive permalinks |
 | `pixi run format-check` | fail if anything is unformatted — this is what CI runs |
 | `pixi run linkcheck` | check the rendered site's links with lychee |
@@ -26,14 +29,14 @@ rendered output stays untracked and is uploaded straight to Cloudflare.
 
 1. **lint** — `pixi run format-check` and `pixi run reuse-lint`.
 2. **build** — `pixi run build`, then `pixi run linkcheck-except-429`, then
-   uploads `src/docs` as an artifact.
+   uploads `src/output` as an artifact.
 3. **deploy** — downloads that artifact and hands it to
    `wrangler pages deploy --project-name=hpc-kolen-dev`.
 
 The build runs once and the deploy is gated on both checks, so a formatting or
 link failure stops the publish. Pull requests run steps 1 and 2 only.
 
-That link check runs against the freshly built `src/docs` on disk, never
+That link check runs against the freshly built `src/output` on disk, never
 against the deployed site, which is why `lychee.toml` drops `sitemap.xml` and
 `robots.txt` from the crawl: they contain only absolute self-references, so
 fetching them would report on whatever is already live rather than on the
@@ -52,16 +55,16 @@ empty string rather than failing outright.
 
 ## Shared configuration
 
-`src/_quarto.yml`, `src/shared.scss` and `src/_extensions/copyright-year/` are
-shared with the author's other Quarto sites and copied verbatim from
-[ickc/quarto-template](https://github.com/ickc/quarto-template): do not edit
-them here, as the next sync overwrites them. This site's own settings are in
-`src/_quarto-site.yml`, which Quarto merges on top of `src/_quarto.yml`, and its
-own styles in `src/custom.scss`, loaded after `src/shared.scss`.
+`src/shared.scss`, `src/_mobile-toc.html`, `src/_paragraphic.html` and
+`src/graph.md` came from [ickc/quarto-template](https://github.com/ickc/quarto-template),
+the author's Quarto sites' template, and are this site's own now. Its settings are in
+`src/parasite.toml`, its own styles in `src/custom.scss`, loaded after
+`src/shared.scss`; the two are the source of the compiled Bootstrap themes in
+`src/_para/site_libs/`.
 
 ## Fonts
 
-`src/shared.scss` names the families, `src/_quarto.yml` links the stylesheet
+`src/shared.scss` names the families, `src/parasite.toml` links the stylesheet
 that declares them, and [font.kolen.dev](https://font.kolen.dev) serves both
 that stylesheet and the faces behind it:
 
@@ -72,7 +75,7 @@ $font-family-monospace: 'JetBrains Mono', SFMono-Regular, Menlo, ..., monospace;
 ```
 
 ```html
-<!-- src/_quarto.yml, under format.html.include-in-header -->
+<!-- src/parasite.toml, [theme.vars] header-includes -->
 <link rel="preconnect" href="https://font.kolen.dev">
 <link rel="preconnect" href="https://font.kolen.dev" crossorigin>
 <link rel="stylesheet" href="https://font.kolen.dev/assets/faces.css">
@@ -198,22 +201,22 @@ rejects anything else:
 
 Drop in a new `NN-name.md` with a `title`, then run `pixi run format`. Nothing
 else needs editing: the sidebar picks it up through an `auto` glob in
-`src/_quarto-site.yml`, and the section's `index.md` listing picks it up through its
+`src/parasite.toml`, and the section's `index.md` listing picks it up through its
 own glob. Leave gaps in the numbering (10, 20, 30) so pages can be inserted
 without renumbering.
 
 A section can also hold a subsection: a subfolder laid out the same way, with
 its own `index.md` and `NN-name.md` pages, listed in the part's sidebar entry
 and in the `contents` of the part's `index.md` listing. In such a part,
-`src/_quarto-site.yml` lists the part's own pages and subsections in order,
+`src/parasite.toml` lists the part's own pages and subsections in order,
 since an `auto` glob cannot place a folder between two pages; inside the
 subsection, an `auto` glob still picks up new pages. Elsewhere,
-`src/_quarto-site.yml` only names the sections and their order, and never
+`src/parasite.toml` only names the sections and their order, and never
 lists individual pages.
 
 ### The not-found page
 
-`src/404.md` renders to `docs/404.html`, and Cloudflare Pages serves it — with a
+`src/404.md` is built to `output/404.html`, and Cloudflare Pages serves it — with a
 404 status — for any URL that matches no file. Its presence in the output root
 is the whole configuration: Pages infers a project's not-found behaviour from
 the files it is given, and a site with no `404.html` falls back to answering
@@ -229,8 +232,8 @@ no listing, and Quarto keeps it out of `sitemap.xml` and the search index.
 
 The one thing to know when editing it: because it is served at URLs of any
 depth, Quarto writes its links and assets from the site root (`/mpi/index.html`)
-rather than relatively, which it can only do because `site-url` is set in
-`src/_quarto.yml`. Links in the source are still written the normal way, to the
+rather than relatively, which it can only do because `url` is set in
+`src/parasite.toml`. Links in the source are still written the normal way, to the
 source file — Quarto handles the rest.
 
 ## The permalink contract
@@ -278,7 +281,7 @@ aliases: [../running-jobs/oversubscription.html]
 The same goes for the `index.md` of a section that is removed or renamed.
 Renumbering alone changes no URL and needs no alias. After a move, run
 `pixi run format` (it rewrites `output-file`), build, and open each old URL under
-`src/docs/` to check that it redirects.
+`src/output/` to check that it redirects.
 
 ## Linking between pages
 
@@ -297,8 +300,7 @@ directly would bypass that and break when a page moves.
 Code a page shows is a real file under `src/examples/<name>/`, so the page shows
 exactly what runs. A page embeds it with the `include` attribute of
 [panclude](https://github.com/ickc/panclude) (vendored as
-`src/filters/panclude.lua`, and registered in `src/_quarto-site.yml`, since the
-shared `src/_quarto.yml` is not this site's to edit), with a path relative to
+`src/filters/panclude.lua`, and registered in `src/parasite.toml`), with a path relative to
 the page:
 
 ````markdown
@@ -398,9 +400,9 @@ Where the answer is no, leave the escape alone. It renders identically.
 YAML front matter is deliberately kept away from pandoc. Pandoc parses metadata
 values as markdown and re-escapes them on the way out, so a listing's
 `contents: "*.md"` comes back as `contents: \*.md`. Here the escape does break
-things, because Quarto parses front matter with its own YAML parser rather than
-through pandoc, and so reads the backslash literally. `quarto inspect` reports
-`"contents": "\\*.md"`, the glob matches nothing, and the section listing
+things, because the site parses front matter as YAML rather than through pandoc (as
+Quarto did), and so reads the backslash literally: the listing's `contents` is
+`\*.md`, the glob matches nothing, and the section listing
 renders empty with no error. Pandoc also sorts metadata keys and drops quoting.
 
 So only the body round-trips; the front matter is copied through untouched apart

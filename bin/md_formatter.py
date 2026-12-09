@@ -47,13 +47,13 @@ NUMBERED_RE = re.compile(r"\A\d\d-(?P<name>.+)\Z")
 
 # Pages whose filename is fixed by something other than this convention, and so
 # carry no ``NN-`` prefix: ``index`` is the section landing page, and ``404`` is
-# the not-found page, which Quarto renders to ``404.html`` at the project root
+# the not-found page, which the site builds to ``404.html`` at the output's root
 # for the web server to serve on any unmatched URL. Both are named by contract,
 # so neither is ordered and neither may be renumbered.
 UNNUMBERED_STEMS = frozenset({"index", "404"})
 
-# Shared files from ickc/quarto-template (project-quarto's bin/sync copies them
-# over whatever is here), so they are not this site's to format or name.
+# Files from ickc/quarto-template, the site's template while Quarto built it, kept
+# as the template had them: not formatted, nor named by the convention.
 SHARED = frozenset({"graph.md"})
 
 

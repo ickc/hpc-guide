@@ -1,9 +1,5 @@
 # pixi
 .pixi/
-# quarto
-/src/.quarto/
-/src/docs/
-/src/_freeze/
 # job output from running the examples by hand
 /src/examples/*/*.out
 # results and logs written by the parallelism examples
@@ -20,5 +16,6 @@
 /src/examples/ball-workflow/.nextflow*
 /src/examples/ball-workflow/runinfo/
 /src/examples/*/__pycache__/
+# para.site: the built site and its record store
 /src/output/
 /src/.para/
