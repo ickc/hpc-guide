@@ -5,8 +5,8 @@
 # answers for an attached custom domain with no deployment behind it by
 # returning 522. Every internal link is already checked as a local file.
 exclude_path = [
-    "src/docs/sitemap.xml",
-    "src/docs/robots.txt",
+    "src/output/sitemap.xml",
+    "src/output/robots.txt",
 ]
 
 # Links lychee cannot verify anonymously. The first is a private GitHub repo,

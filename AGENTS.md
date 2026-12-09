@@ -87,11 +87,11 @@ guide is the way it is, and every rule here follows from it. [DEVELOPER.md](DEVE
 
 ## Repository
 
-- `src/_quarto.yml`, `src/shared.scss`, `src/_extensions/copyright-year/`, `src/graph.md`,
-  `src/_paragraphic.html` and `src/_mobile-toc.html` come from ickc/quarto-template: never edit them here. The
-  site's own settings are in `src/_quarto-site.yml`, its styles in `src/custom.scss`.
+- The site is built by para.site from `src/parasite.toml` (Quarto until December 2026, the same pages).
+  `src/shared.scss`, `src/graph.md`, `src/_paragraphic.html` and `src/_mobile-toc.html` came from
+  ickc/quarto-template and are the site's own now; its styles are in `src/custom.scss`.
 - A part is a folder with an `index.md` (a `description`, a short intro, the listing) and `NN-name.md` pages. A
-  new part goes into the sidebar in `src/_quarto-site.yml`, the home page listing, and `src/404.md`.
+  new part goes into the sidebar in `src/parasite.toml`, the home page listing, and `src/404.md`.
 - Where a part has several ways of doing the same thing, they form a subsection, a subfolder laid out like a
   part, whose `10-intro.md` compares them and says which to reach for. The page of each one is about that one
   only: no comparison with the others, and no mention of them beyond a link where they combine.
