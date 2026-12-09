@@ -15,7 +15,7 @@ python = ">=3.14.7,<3.15"
 reuse = ">=6.3.0,<7"
 
 [pypi-dependencies]
-pandoc-para = { version = "==0.4.0", extras = ["search"] }
+pandoc-para = { version = "==0.4.1", extras = ["search"] }
 paragraphic = ">=0.2.1,<0.3"
 
 [tasks]
