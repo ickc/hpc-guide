@@ -87,9 +87,9 @@ guide is the way it is, and every rule here follows from it. [DEVELOPER.md](DEVE
 
 ## Repository
 
-- The site is built by para.site from `src/parasite.toml` (Quarto until December 2026, the same pages).
-  `src/shared.scss`, `src/graph.md`, `src/_paragraphic.html` and `src/_mobile-toc.html` came from
-  ickc/quarto-template and are the site's own now; its styles are in `src/custom.scss`.
+- The site is built by para (ickc/parasite-rs) from `src/parasite.toml` (Quarto, then the Python para.site,
+  until December 2026, the same pages), on para's own theme. `src/graph.md` is the graph's page: para places
+  the graph after its words. `pixi run para-install` once per machine, then `pixi run build`.
 - A part is a folder with an `index.md` (a `description`, a short intro, the listing) and `NN-name.md` pages. A
   new part goes into the sidebar in `src/parasite.toml`, the home page listing, and `src/404.md`.
 - Where a part has several ways of doing the same thing, they form a subsection, a subfolder laid out like a

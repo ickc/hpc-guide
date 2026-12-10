@@ -16,6 +16,5 @@
 /src/examples/ball-workflow/.nextflow*
 /src/examples/ball-workflow/runinfo/
 /src/examples/*/__pycache__/
-# para.site: the built site and its record store
+# the built site
 /src/output/
-/src/.para/
