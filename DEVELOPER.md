@@ -1,22 +1,21 @@
 # Developing this site
 
-The site is built from `src/` by [para.site](https://github.com/ickc/parasite)
-(`src/parasite.toml`), with [pixi](https://pixi.sh) providing the toolchain. It was a
-[Quarto](https://quarto.org) website until December 2026; para.site's quarto theme
-builds the same pages, so what is said below of Quarto's behaviour holds of the site's. Everything below runs through
-pixi tasks, so `pixi install` is the only setup step.
+The site is built from `src/` by [para](https://github.com/ickc/parasite-rs)
+(`src/parasite.toml`), with [pixi](https://pixi.sh) providing the rest of the toolchain. It was a
+[Quarto](https://quarto.org) website, then built by the Python para.site, until December 2026;
+para builds the same pages on its own theme. Everything below runs through pixi tasks, so
+`pixi install` and `pixi run para-install` (once per machine: para into `~/.local/opt/para`,
+shared by every site that uses it; run again to update) are the only setup steps.
 
 | Task | What it does |
 | --- | --- |
-| `pixi run build` | build the site into `src/output` (only what changed) |
-| `pixi run preview` | rebuild on save into `src/output`, serving nothing |
-| `pixi run serve` | the same, served at <http://localhost:5500/> with live reload |
+| `pixi run build` | build the site into `src/output` (only what changed); para has no server yet, so open it with any static server |
+| `pixi run check` | check that every built page is well-formed XHTML |
 | `pixi run format` | normalise markdown and derive permalinks |
 | `pixi run format-check` | fail if anything is unformatted — this is what CI runs |
 | `pixi run linkcheck` | check the rendered site's links with lychee |
 | `pixi run reuse-lint` | check that every file has a licence (CI runs this too) |
 | `pixi run test-examples [NAME...]` | run the examples' tests on a Slurm login node; see [Examples](#examples-and-their-tests) |
-| `pixi run clean` | remove generated files |
 
 ## Deployment
 
@@ -28,8 +27,10 @@ rendered output stays untracked and is uploaded straight to Cloudflare.
 `.github/workflows/ci.yml` does the whole thing on a push to `main`:
 
 1. **lint** — `pixi run format-check` and `pixi run reuse-lint`.
-2. **build** — `pixi run build`, then `pixi run linkcheck-except-429`, then
-   uploads `src/output` as an artifact.
+2. **build** — `pixi run para-install`, `pixi run build`, then
+   `pixi run linkcheck-except-429`, then uploads `src/output` as an artifact.
+   para's build cache and wasmtime's (the site builds untrusted, in para's wasm
+   sandbox) are kept between runs.
 3. **deploy** — downloads that artifact and hands it to
    `wrangler pages deploy --project-name=hpc-kolen-dev`.
 
@@ -53,95 +54,15 @@ declares `environment: production`: a job that does not name the environment
 cannot read them, and `secrets.CLOUDFLARE_API_TOKEN` silently expands to the
 empty string rather than failing outright.
 
-## Shared configuration
+## Theme and fonts
 
-`src/shared.scss`, `src/_mobile-toc.html`, `src/_paragraphic.html` and
-`src/graph.md` came from [ickc/quarto-template](https://github.com/ickc/quarto-template),
-the author's Quarto sites' template, and are this site's own now. Its settings are in
-`src/parasite.toml`, its own styles in `src/custom.scss`, loaded after
-`src/shared.scss`; the two are the source of the compiled Bootstrap themes in
-`src/_para/site_libs/`.
-
-## Fonts
-
-`src/shared.scss` names the families, `src/parasite.toml` links the stylesheet
-that declares them, and [font.kolen.dev](https://font.kolen.dev) serves both
-that stylesheet and the faces behind it:
-
-```scss
-// src/shared.scss
-$font-family-base: 'TeX Gyre Schola', Georgia, 'Times New Roman', serif;
-$font-family-monospace: 'JetBrains Mono', SFMono-Regular, Menlo, ..., monospace;
-```
-
-```html
-<!-- src/parasite.toml, [theme.vars] header-includes -->
-<link rel="preconnect" href="https://font.kolen.dev">
-<link rel="preconnect" href="https://font.kolen.dev" crossorigin>
-<link rel="stylesheet" href="https://font.kolen.dev/assets/faces.css">
-```
-
-That site is [ickc/font](https://github.com/ickc/font), the same author's
-multilingual font pattern, deployed to Cloudflare Pages, and it publishes those
-stylesheets as a [documented
-distribution](https://font.kolen.dev/#using-these-fonts-on-another-site) rather
-than only as a demo of one. Two properties of the deployment are what make it
-usable from here: Pages answers with `access-control-allow-origin: *`, which a
-cross-origin font fetch requires, and the `url()` references inside the
-stylesheet are relative, so the `.woff2` files follow from that origin without
-anything being copied into this repository.
-
-**`faces.css`, not `fonts.css`.** The two differ in what they assert.
-`faces.css` is the `@font-face` declarations and nothing else. `fonts.css` is
-that file plus the rules that make *font.kolen.dev itself* use them — families
-on `body`, `code` and `:lang()` — plus an `@import` of Google Fonts' Noto Sans
-TC. This site has already decided what its elements are set in, through the
-Bootstrap variables above, and renders no Traditional Chinese, so `fonts.css`
-would only add a third-origin stylesheet request per page load and a cascade to
-argue with.
-
-**From the head, not from `custom.scss`.** An `@import` in the SCSS ends up
-inside the compiled theme bundle, so a browser cannot discover the faces until
-it has downloaded and parsed that bundle, and cannot start the `.woff2` files
-until it has parsed the stylesheet that arrives after it. A `<link>` in the
-head is found by the preload scanner during the initial parse instead, so the
-stylesheet is fetched alongside the theme bundle rather than behind it.
-
-**Both `preconnect` lines**, and not because the origin is written twice by
-mistake. A font fetch is anonymous-mode CORS and gets a connection pool of its
-own, so the `crossorigin` line is the one that warms the font requests; the
-stylesheet request is credentialed, uses the other pool, and happens first.
-Either line alone leaves half the connection cost in place. This is the
-two-line form Google Fonts publishes, for the same reason.
-
-Setting the families through the SCSS variables rather than in a `body` rule is
-what makes the navbar, sidebar, headings, buttons and the syntax highlighter
-come out in the same font: Bootstrap builds all of them from
-`--bs-body-font-family` and `--bs-font-monospace`.
-
-**`$web-font-path: false`**, because flatly and darkly bring a web font of their
-own. Both open their compiled bundle with an `@import` of Google Fonts' Lato,
-and the variables above leave nothing set in it — but an `@import` is fetched
-whether or not anything matches the family, so a third origin would be on the
-critical path of every page load for a font no element asks for. Bootswatch
-guards that rule with `@if $web-font-path`, so setting the variable to `false`
-in `shared.scss` drops it from both bundles. `$mermaid-font-family` follows it,
-because Quarto derives that one from the theme's `$font-family-sans-serif` —
-the same Lato stack — and diagram labels are body text set in a picture, so they
-should be in the body family rather than in a font the page no longer fetches.
-
-`faces.css` declares Greek, Hebrew, Chinese and math faces too. Those cost
-nothing: an unmatched `@font-face` is never fetched, and this guide is in
-English, so a browser downloads only the four Schola faces and the four
-JetBrains Mono ones.
-
-The families are repeated in `shared.scss` rather than read from the
-`--font-body` and `--font-code` custom properties `faces.css` also exports.
-Those would work, but an undefined `var()` is invalid at computed-value time:
-if font.kolen.dev were unreachable the declaration would be thrown out whole,
-taking the Georgia and Menlo fallbacks with it. Naming the families keeps the
-fallback chain a local fact.
-
+The site is on para's own theme and carries no styles of its own. The theme
+links its faces from [font.kolen.dev](https://font.kolen.dev), whose
+`faces.css` declares them (TeX Gyre Schola for the text, JetBrains Mono for
+code): that site is [ickc/font](https://github.com/ickc/font), the same
+author's multilingual font pattern, deployed to Cloudflare Pages and published
+as a [documented
+distribution](https://font.kolen.dev/#using-these-fonts-on-another-site).
 ### What that origin promises, and what it does not
 
 Depending on someone else's deployment is a trade, and it is worth knowing
@@ -162,9 +83,7 @@ four-hour default.
 
 Family names survive such a release. Metrics are not promised with them. An
 upstream release may change advance widths, x-height or vertical metrics, and
-nothing on either side would catch it — `$font-size-base` and
-`$line-height-base` in `shared.scss` are tuned against the current Schola, and
-they are what would show it. In exchange this repository carries no font files
+nothing on either side would catch it. In exchange this repository carries no font files
 and no licence files, since the copy a visitor's browser receives comes from
 font.kolen.dev and the OFL and GUST licence texts are published there beside
 the faces.
@@ -228,13 +147,12 @@ in `UNNUMBERED_STEMS`. The exemption is not a convenience: the filename *is* the
 contract with Pages here, exactly as `index.md` is with Quarto, so a page named
 by contract cannot also carry an order prefix. It gets no `output-file` either,
 for the same reason. Being outside every section, it appears in no sidebar and
-no listing, and Quarto keeps it out of `sitemap.xml` and the search index.
+no listing, and it is kept out of `sitemap.xml` and the search index.
 
 The one thing to know when editing it: because it is served at URLs of any
-depth, Quarto writes its links and assets from the site root (`/mpi/index.html`)
-rather than relatively, which it can only do because `url` is set in
-`src/parasite.toml`. Links in the source are still written the normal way, to the
-source file — Quarto handles the rest.
+depth, para writes its links and assets from the site root (`/mpi/index.html`)
+rather than relatively. Links in the source are still written the normal way, to the
+source file — para handles the rest.
 
 ## The permalink contract
 
@@ -268,7 +186,7 @@ The filename is the contract for the URL, so moving or renaming a page changes
 its address, and every link someone has made to it breaks. Whenever a page's URL
 changes (a different folder, or a different name after the `NN-`), the page gets
 `aliases:` in its front matter with the old path, relative to the new location,
-and Quarto writes a redirect page there:
+and para writes a redirect page there:
 
 ```yaml
 ---
@@ -291,16 +209,16 @@ Link to the **source** file, not the rendered one:
 be careful about [oversubscription](20-threads.md)
 ```
 
-Quarto resolves that to the target's output path — honouring `output-file` — and
+para resolves that to the target's output path — honouring `output-file` — and
 rewrites it with the right relative depth. Linking to `threads.html`
 directly would bypass that and break when a page moves.
 
 ## Examples and their tests
 
 Code a page shows is a real file under `src/examples/<name>/`, so the page shows
-exactly what runs. A page embeds it with the `include` attribute of
-[panclude](https://github.com/ickc/panclude) (vendored as
-`src/filters/panclude.lua`, and registered in `src/parasite.toml`), with a path relative to
+exactly what runs. A page embeds it with the `include` attribute (pandoc's include
+step, `[read] include-roots` in `src/parasite.toml`; the
+[panclude](https://github.com/ickc/panclude) syntax), with a path relative to
 the page:
 
 ````markdown
@@ -308,7 +226,7 @@ the page:
 ```
 ````
 
-`project.resources: examples/**` publishes the example files as they are, so a
+`[files] examples` in `src/parasite.toml` publishes the example files as they are, so a
 page can also link to one as a download. There are no `.md` files in
 `src/examples/`: they would be rendered as pages, and the formatter would reject
 them. Whatever there is to say about an example goes on the page that embeds it.
@@ -345,8 +263,7 @@ tested by hand on one before it is merged.
 
 The text of the guide (`src/**/*.md`, the README and this file) is CC BY-SA 4.0.
 Everything else, meaning the example scripts, `bin/`, the workflow and the
-configuration, is BSD-3-Clause. Both are copyright 2026 Kolen Cheung, the vendored
-`src/filters/panclude.lua` included. `REUSE.toml` maps paths to licences following the
+configuration, is BSD-3-Clause. Both are copyright 2026 Kolen Cheung. `REUSE.toml` maps paths to licences following the
 [REUSE](https://reuse.software) specification, `LICENSES/` holds the texts, and
 `pixi run reuse-lint` (in CI) fails on a file without one. A new kind of file
 that is prose needs a line in `REUSE.toml`; the rest is covered by default. The
@@ -390,7 +307,7 @@ the question to ask is whether the plain text is carrying structure that the
 document could carry properly instead. Where it is, create the structure:
 
 - `[TIPS]` was a literal marker standing in for an admonition. It is now a
-  `::: {.callout-tip}` block, which Quarto renders as a real Tip.
+  `::: {.callout-tip}` block, which the site renders as a callout.
 - `$HOME` in prose was a shell variable written as words. It is now a code span.
 
 Where the answer is no, leave the escape alone. It renders identically.

@@ -50,6 +50,18 @@ jobs:
         with:
           pixi-version: v0.83.0
           locked: true
+      # para's build cache (keyed on the site's path), and wasmtime's compiled
+      # libpandoc.wasm (about 20 s to compile): the site builds untrusted, in
+      # para's wasm sandbox
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/para
+            ~/.cache/wasmtime
+          key: para-${{ runner.os }}-${{ github.sha }}
+          restore-keys: para-${{ runner.os }}-
+      # para (https://github.com/ickc/parasite-rs) into ~/.local/opt/para, where the pixi tasks call it
+      - run: pixi run para-install
       - run: pixi run build
       - run: pixi run linkcheck-except-429
       # Handed to the deploy job so the site is built exactly once.
