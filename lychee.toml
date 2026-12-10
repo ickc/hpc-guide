@@ -14,7 +14,10 @@ exclude_path = [
 # public (or run lychee with --github-token to check it for real).
 # mpich.org and intel.com answer 403 to automated clients, and gnu.org times
 # out from CI's runners; all three are fine in a browser.
+# www.nano-editor.org was down (requests time out) on 2026-12-10: drop the
+# line when the site answers again.
 exclude = [
+    "^https://www\\.nano-editor\\.org/",
     "^https://github\\.com/ickc/hpc\\.kolen\\.dev/?$",
     "^https://www\\.mpich\\.org/",
     "^https://www\\.gnu\\.org/",
