@@ -6,7 +6,7 @@ title = "HPC Guide"
 description = "A practical guide, by example, to getting your analysis done on an HPC cluster"
 url = "https://hpc.kolen.dev/"
 lang = "en-US"
-theme = "para"
+theme = "ink"
 sitemap = true
 footer = '<p>© 2026 Kolen Cheung. Text under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, code under <a href="https://github.com/ickc/hpc-guide/blob/main/LICENSE">BSD-3-Clause</a>.</p>'
 # above the bar on every page
@@ -39,9 +39,12 @@ text = "Home"
 [[nav]]
 href = "graph.md"
 text = "Graph"
+icon = "graph"
+label = true
 [[nav]]
 href = "https://github.com/ickc/hpc-guide"
 text = "GitHub"
+icon = "github"
 
 [[sidebar]]
 href = "index.md"
