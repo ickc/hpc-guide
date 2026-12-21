@@ -109,3 +109,7 @@ exclude = ["graph.html", "404.html"]
 # MathJax's font
 [mathjax]
 output.font = "mathjax-schola"
+
+[images]
+# responsive images; AVIF needs libavif and aom in the pixi environment
+avif = true
