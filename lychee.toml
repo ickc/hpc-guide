@@ -16,8 +16,11 @@ exclude_path = [
 # out from CI's runners; all three are fine in a browser.
 # www.nano-editor.org was down (requests time out) on 2026-12-10: drop the
 # line when the site answers again.
+# doi.org answered 503 on 2026-12-21 for two Frontiers articles
+# (10.3389/fninf.2017.00069 and .00076): drop the line when it answers.
 exclude = [
     "^https://www\\.nano-editor\\.org/",
+    "^https://doi\\.org/10\\.3389/fninf\\.2017\\.000(69|76)$",
     "^https://github\\.com/ickc/hpc\\.kolen\\.dev/?$",
     "^https://www\\.mpich\\.org/",
     "^https://www\\.gnu\\.org/",
