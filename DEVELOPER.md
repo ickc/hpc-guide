@@ -1,6 +1,6 @@
 # Developing this site
 
-The site is built from `src/` by [para](https://github.com/ickc/parasite-rs)
+The site is built from `src/` by [para](https://github.com/ickc/parasite)
 (`src/parasite.toml`), with [pixi](https://pixi.sh) providing the rest of the toolchain. It was a
 [Quarto](https://quarto.org) website, then built by the Python para.site, until December 2026;
 para builds the same pages on its own theme. Everything below runs through pixi tasks, so

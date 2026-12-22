@@ -87,7 +87,7 @@ guide is the way it is, and every rule here follows from it. [DEVELOPER.md](DEVE
 
 ## Repository
 
-- The site is built by para (ickc/parasite-rs) from `src/parasite.toml` (Quarto, then the Python para.site,
+- The site is built by para (ickc/parasite) from `src/parasite.toml` (Quarto, then the Python para.site,
   until December 2026, the same pages), on para's own theme. `src/graph.md` is the graph's page: para places
   the graph after its words. `pixi run para-install` once per machine, then `pixi run build`.
 - A part is a folder with an `index.md` (a `description`, a short intro, the listing) and `NN-name.md` pages. A
