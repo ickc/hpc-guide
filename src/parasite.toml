@@ -37,11 +37,6 @@ examples = "examples"
 href = "index.md"
 text = "Home"
 [[nav]]
-href = "graph.md"
-text = "Graph"
-icon = "graph"
-label = true
-[[nav]]
 href = "https://github.com/ickc/hpc-guide"
 text = "GitHub"
 icon = "github"
